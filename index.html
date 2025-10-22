@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chick-fil-A Search Insights Presentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .slide-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            padding: 3rem;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide {
+            display: none;
+            flex: 1;
+        }
+
+        .slide.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 2rem;
+            border-bottom: 4px solid #dc2626;
+            padding-bottom: 1rem;
+        }
+
+        .title-slide {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .title-slide h1 {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #dc2626;
+            margin-bottom: 1rem;
+        }
+
+        .title-slide h2 {
+            font-size: 2rem;
+            color: #4b5563;
+            margin-bottom: 3rem;
+        }
+
+        .title-slide .meta {
+            font-size: 1.5rem;
+            color: #6b7280;
+        }
+
+        .card {
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-success {
+            background: #ecfdf5;
+            border-left: 4px solid #10b981;
+        }
+
+        .card-warning {
+            background: #fff7ed;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .card-info {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-text {
+            font-size: 1.25rem;
+            color: #374151;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .metric-card {
+            padding: 2rem;
+            border-radius: 12px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .metric-card .value {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-card .label {
+            font-size: 1.5rem;
+        }
+
+        .metric-card .desc {
+            font-size: 1rem;
+            margin-top: 1rem;
+            opacity: 0.9;
+        }
+
+        .bg-red { background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); }
+        .bg-green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .bg-blue { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+        .bg-orange { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .bg-yellow { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); }
+        .bg-purple { background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%); }
+
+        .navigation {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-button {
+            padding: 0.75rem 1.5rem;
+            font-size: 1.125rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-1px);
+        }
+
+        .nav-button.prev {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .nav-button.prev:hover {
+            background: #d1d5db;
+        }
+
+        .nav-button.next {
+            background: #dc2626;
+            color: white;
+        }
+
+        .nav-button.next:hover {
+            background: #b91c1c;
+        }
+
+        .slide-indicators {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #d1d5db;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .indicator.active {
+            background: #dc2626;
+            width: 32px;
+            border-radius: 6px;
+        }
+
+        .slide-counter {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 1.125rem;
+            color: #6b7280;
+        }
+
+        .highlight { font-weight: bold; }
+        .text-red { color: #dc2626; }
+        .text-green { color: #10b981; }
+        .text-blue { color: #3b82f6; }
+        .text-orange { color: #f59e0b; }
+
+        .problem-box {
+            background: #fef2f2;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 2px solid #fecaca;
+            margin-bottom: 1.5rem;
+        }
+
+        .problem-item {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .solution-box {
+            background: #eff6ff;
+            border: 2px solid #3b82f6;
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="slide-container">
+            <!-- Slide 1 -->
+            <div class="slide active">
+                <div class="title-slide">
+                    <h1>Search Insights</h1>
+                    <h2>Chick-fil-A Answers Performance Analysis</h2>
+                    <div class="meta">Oct 8-21, 2025 | 12,864 Entities | 77,078 Searches</div>
+                </div>
+            </div>
+
+            <!-- Slide 2 -->
+            <div class="slide">
+                <h2 class="slide-title">Executive Summary</h2>
+                <div class="card card-success">
+                    <div class="card-title" style="color: #059669;">Strong Foundation</div>
+                    <div class="card-text">95% result rate with excellent 24% click-through rate</div>
+                </div>
+                <div class="card card-warning">
+                    <div class="card-title" style="color: #d97706;">Lost Opportunities</div>
+                    <div class="card-text">3,960 failed searches = customers leaving empty-handed</div>
+                </div>
+                <div class="card card-info">
+                    <div class="card-title" style="color: #2563eb;">The Opportunity</div>
+                    <div class="card-text">Fix basic menu item gaps to capture ~12,000 additional annual engagements</div>
+                </div>
+            </div>
+
+            <!-- Slide 3 -->
+            <div class="slide">
+                <h2 class="slide-title">Key Performance Metrics</h2>
+                <div class="metric-grid">
+                    <div class="metric-card bg-red">
+                        <div class="value">77,078</div>
+                        <div class="label">Total Searches</div>
+                        <div class="desc">High engagement volume</div>
+                    </div>
+                    <div class="metric-card bg-green">
+                        <div class="value">95%</div>
+                        <div class="label">Result Rate</div>
+                        <div class="desc">Strong answer coverage</div>
+                    </div>
+                    <div class="metric-card bg-blue">
+                        <div class="value">24%</div>
+                        <div class="label">Click-Through Rate</div>
+                        <div class="desc">Excellent relevance</div>
+                    </div>
+                    <div class="metric-card bg-orange">
+                        <div class="value">3,960</div>
+                        <div class="label">Failed Searches</div>
+                        <div class="desc">5% - Room to improve</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4 -->
+            <div class="slide">
+                <h2 class="slide-title">Problem #1: Menu Item Content Gaps</h2>
+                <div class="problem-box">
+                    <h3 style="font-size: 2rem; font-weight: bold; color: #991b1b; margin-bottom: 1rem;">Critical Missing Content</h3>
+                    <div class="problem-item">
+                        <div>
+                            <span style="font-size: 1.5rem; font-weight: bold;">Nuggets</span>
+                            <span style="margin-left: 1rem; color: #6b7280;">2,130 total searches</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #dc2626;">247 failed</div>
+                            <div style="color: #6b7280;">Only 12% CTR</div>
+                        </div>
+                    </div>
+                    <div class="problem-item">
+                        <div>
+                            <span style="font-size: 1.5rem; font-weight: bold;">Fries</span>
+                            <span style="margin-left: 1rem; color: #6b7280;">966 total searches</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #dc2626;">231 failed</div>
+                            <div style="color: #6b7280;">Only 4% CTR</div>
+                        </div>
+                    </div>
+                    <div class="problem-item">
+                        <div>
+                            <span style="font-size: 1.5rem; font-weight: bold;">Soup</span>
+                            <span style="margin-left: 1rem; color: #6b7280;">2,130 total searches</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #dc2626;">208 failed</div>
+                            <div style="color: #6b7280;">Inconsistent</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="solution-box">
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #1e40af; margin-bottom: 1rem;">The Fix</div>
+                    <ul style="font-size: 1.25rem; color: #374151; list-style: none;">
+                        <li>✓ Create dedicated menu item pages</li>
+                        <li>✓ Add nutritional breakdowns by item</li>
+                        <li>✓ Include how to order guides</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Slide 5 -->
+            <div class="slide">
+                <h2 class="slide-title">Problem #2: Location Discovery</h2>
+                <div style="background: #ecfdf5; padding: 1.5rem; border-radius: 12px; border: 2px solid #6ee7b7; margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1.75rem; font-weight: bold; color: #065f46; margin-bottom: 1rem;">Restaurants near me</h3>
+                    <div style="background: white; padding: 1.5rem; border-radius: 8px;">
+                        <div style="font-size: 1.5rem; font-weight: bold; margin-bottom: 1rem;">1,717 searches</div>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                            <div style="text-align: center;">
+                                <div style="font-size: 2rem; font-weight: bold;">97%</div>
+                                <div style="color: #6b7280;">Result Rate</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 2rem; font-weight: bold; color: #10b981;">20%</div>
+                                <div style="color: #6b7280;">CTR</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 2rem; font-weight: bold; color: #3b82f6;">648</div>
+                                <div style="color: #6b7280;">Clicks</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="background: #fff7ed; padding: 1.5rem; border-radius: 12px; border: 2px solid #fed7aa; margin-bottom: 1.5rem;">
+                    <div style="font-size: 1.25rem; color: #92400e; font-weight: bold; margin-bottom: 0.5rem;">But 60 searches got no results</div>
+                    <div style="color: #6b7280;">Lost store visits from high-intent customers</div>
+                </div>
+                <div class="solution-box">
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #1e40af; margin-bottom: 1rem;">Quick Wins</div>
+                    <ul style="font-size: 1.25rem; color: #374151; list-style: none;">
+                        <li>✓ Tag all location pages for near me queries</li>
+                        <li>✓ Add location CTAs on FAQ pages</li>
+                        <li>✓ Optimize for mobile searches</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Slide 6 -->
+            <div class="slide">
+                <h2 class="slide-title">What's Working: Your MVPs</h2>
+                <div class="metric-card bg-yellow" style="margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-size: 2rem; font-weight: bold;">Gift Cards</div>
+                            <div style="font-size: 1.25rem; margin-top: 0.5rem;">924 searches</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 3rem; font-weight: bold;">79%</div>
+                            <div style="font-size: 1.25rem;">CTR</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="metric-card bg-green" style="margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-size: 2rem; font-weight: bold;">Nutrition Info</div>
+                            <div style="font-size: 1.25rem; margin-top: 0.5rem;">821 searches</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 3rem; font-weight: bold;">65%</div>
+                            <div style="font-size: 1.25rem;">CTR</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="solution-box">
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #1e40af; margin-bottom: 1rem;">Strategic Insight</div>
+                    <p style="font-size: 1.25rem; color: #374151;">These pages prove your content CAN convert at elite levels. Apply the same quality to underperforming categories.</p>
+                </div>
+            </div>
+
+            <!-- Slide 7 -->
+            <div class="slide">
+                <h2 class="slide-title">Hidden Gem: Sauce Content</h2>
+                <div class="metric-card bg-orange" style="margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 2rem; font-weight: bold; margin-bottom: 1rem;">Sauces = Brand Differentiator</h3>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem;">
+                        <div>
+                            <div style="font-size: 3rem; font-weight: bold;">2,069</div>
+                            <div style="font-size: 1.25rem;">Combined Searches</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 3rem; font-weight: bold;">31.5%</div>
+                            <div style="font-size: 1.25rem;">Avg CTR</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <div style="background: white; border: 2px solid #e5e7eb; border-radius: 8px; padding: 1.5rem;">
+                        <div style="font-size: 1.5rem; font-weight: bold;">Sauces</div>
+                        <div style="font-size: 2rem; font-weight: bold; color: #f59e0b;">38% CTR</div>
+                        <div style="color: #6b7280;">563 clicks</div>
+                    </div>
+                    <div style="background: white; border: 2px solid #e5e7eb; border-radius: 8px; padding: 1.5rem;">
+                        <div style="font-size: 1.5rem; font-weight: bold;">Sauce</div>
+                        <div style="font-size: 2rem; font-weight: bold; color: #f59e0b;">25% CTR</div>
+                        <div style="color: #6b7280;">399 clicks</div>
+                    </div>
+                </div>
+                <div class="solution-box">
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #1e40af; margin-bottom: 1rem;">Expand This Success</div>
+                    <ul style="font-size: 1.25rem; color: #374151; list-style: none;">
+                        <li>✓ Create sauce pairing guides</li>
+                        <li>✓ Highlight availability in meal descriptions</li>
+                        <li>✓ Promote new limited sauces</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Slide 8 -->
+            <div class="slide">
+                <h2 class="slide-title">Business Impact</h2>
+                <div style="background: #f9fafb; border: 2px solid #d1d5db; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 1rem;">Current State</h3>
+                    <div style="font-size: 1.25rem; color: #374151;">
+                        <div>24% CTR on 77K searches = <span class="highlight text-blue">18,492 engaged users</span></div>
+                        <div style="margin-top: 0.5rem;">5% fail rate = <span class="highlight text-red">3,960 lost opportunities</span></div>
+                    </div>
+                </div>
+                <div style="background: #ecfdf5; border: 2px solid #10b981; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1.5rem; font-weight: bold; color: #065f46; margin-bottom: 1rem;">Fix Failed Searches</h3>
+                    <div style="font-size: 2.5rem; font-weight: bold; color: #10b981; margin: 1rem 0;">+475 users / 2 weeks</div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #059669;">12,000 additional annual engagements</div>
+                </div>
+                <div style="background: #eff6ff; border: 2px solid #3b82f6; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1.5rem; font-weight: bold; color: #1e40af; margin-bottom: 1rem;">Improve Low-CTR Terms</h3>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #2563eb;">16,000 additional annual engagements</div>
+                </div>
+                <div class="metric-card bg-purple" style="text-align: center;">
+                    <div style="font-size: 3rem; font-weight: bold;">~28,000</div>
+                    <div style="font-size: 1.5rem;">Total Additional Annual Engagements</div>
+                </div>
+            </div>
+
+            <!-- Slide 9 -->
+            <div class="slide">
+                <h2 class="slide-title">Action Plan</h2>
+                <div style="background: #fef2f2; border-left: 4px solid #dc2626; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1.5rem; font-weight: bold; color: #991b1b; margin-bottom: 1rem;">High Priority</h3>
+                    <div style="font-size: 1.25rem; color: #374151;">
+                        <div style="margin-bottom: 0.5rem;">1. Create dedicated menu item pages</div>
+                        <div style="margin-bottom: 0.5rem;">2. Add pricing FAQ page</div>
+                        <div>3. Improve search synonym handling</div>
+                    </div>
+                </div>
+                <div style="background: #fff7ed; border-left: 4px solid #f59e0b; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1.5rem; font-weight: bold; color: #92400e; margin-bottom: 1rem;">Medium Priority</h3>
+                    <div style="font-size: 1.25rem; color: #374151;">
+                        <div style="margin-bottom: 0.5rem;">4. Optimize for near me discovery</div>
+                        <div style="margin-bottom: 0.5rem;">5. Expand sauce content</div>
+                        <div>6. Create how to order guides</div>
+                    </div>
+                </div>
+                <div style="background: #eff6ff; border-left: 4px solid #3b82f6; border-radius: 12px; padding: 1.5rem;">
+                    <h3 style="font-size: 1.5rem; font-weight: bold; color: #1e40af; margin-bottom: 1rem;">Long-term</h3>
+                    <div style="font-size: 1.25rem; color: #374151;">
+                        <div style="margin-bottom: 0.5rem;">7. Monitor weekday vs weekend patterns</div>
+                        <div>8. A/B test content formats</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 10 -->
+            <div class="slide">
+                <h2 class="slide-title">Next Steps</h2>
+                <div class="metric-card bg-red" style="margin-bottom: 2rem;">
+                    <h3 style="font-size: 2rem; font-weight: bold; margin-bottom: 1rem;">Key Questions</h3>
+                    <div style="font-size: 1.25rem;">
+                        <div style="margin-bottom: 1rem;">1. Do you have dedicated content for each major menu item?</div>
+                        <div style="margin-bottom: 1rem;">2. Is pricing information easily searchable?</div>
+                        <div style="margin-bottom: 1rem;">3. How often do you review failed search terms?</div>
+                        <div>4. Can we align strategy with your promotional calendar?</div>
+                    </div>
+                </div>
+                <div style="background: #eff6ff; border: 2px solid #3b82f6; border-radius: 12px; padding: 2rem;">
+                    <h3 style="font-size: 2rem; font-weight: bold; color: #1e40af; margin-bottom: 1rem;">Immediate Opportunity</h3>
+                    <p style="font-size: 1.5rem; color: #374151; line-height: 1.6;">
+                        Your search experience is performing well, but we are identifying nearly 4,000 searches where customers left empty-handed. 
+                        These are low-hanging fruit to drive incremental traffic.
+                    </p>
+                </div>
+                <div style="text-align: center; margin-top: 2rem;">
+                    <div style="font-size: 2.5rem; font-weight: bold; color: #1f2937;">Ready to capture that lost traffic?</div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="navigation">
+                <button class="nav-button prev" onclick="prevSlide()">← Previous</button>
+                <div class="slide-indicators" id="indicators"></div>
+                <button class="nav-button next" onclick="nextSlide()">Next →</button>
+            </div>
+            <div class="slide-counter" id="counter"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            updateIndicators();
+            updateCounter();
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        function goToSlide(n) {
+            showSlide(n);
+        }
+
+        function updateIndicators() {
+            const indicatorsDiv = document.getElementById('indicators');
+            indicatorsDiv.innerHTML = '';
+            for (let i = 0; i < totalSlides; i++) {
+                const indicator = document.createElement('div');
+                indicator.className = 'indicator' + (i === currentSlide ? ' active' : '');
+                indicator.onclick = () => goToSlide(i);
+                indicatorsDiv.appendChild(indicator);
+            }
+        }
+
+        function updateCounter() {
+            document.getElementById('counter').textContent = 
+                'Slide ' + (currentSlide + 1) + ' of ' + totalSlides;
+        }
+
+        // Initialize
+        updateIndicators();
+        updateCounter();
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowLeft') prevSlide();
+            if (e.key === 'ArrowRight') nextSlide();
+        });
+    </script>
+</body>
+</html>
